@@ -1,0 +1,73 @@
+@model ExpenseApp.Models.Expense
+
+@{
+    ViewData["Title"] = "Add Expense";
+}
+
+<div class="form-container">
+    <div class="form-header">
+        <a asp-action="Index" class="back-link">← Back to Expenses</a>
+        <h1 class="form-title">
+            <span class="title-icon">➕</span>
+            Add New Expense
+        </h1>
+        <p class="form-subtitle">Record your expense details below</p>
+    </div>
+
+    <form asp-action="Create" class="expense-form">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <div class="form-group">
+            <label asp-for="Category" class="form-label">
+                <span class="label-icon">📁</span>
+                Category
+            </label>
+            <select asp-for="Category" asp-items="Html.GetEnumSelectList<ExpenseApp.Models.ExpenseCategory>()" class="form-select">
+                <option value="">-- Select Category --</option>
+            </select>
+            <span asp-validation-for="Category" class="validation-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Amount" class="form-label">
+                <span class="label-icon">💵</span>
+                Amount
+            </label>
+            <div class="input-wrapper">
+                <span class="currency-symbol">$</span>
+                <input asp-for="Amount" class="form-input currency-input" placeholder="0.00" step="0.01" min="0.01" />
+            </div>
+            <span asp-validation-for="Amount" class="validation-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Date" class="form-label">
+                <span class="label-icon">📅</span>
+                Date
+            </label>
+            <input asp-for="Date" class="form-input" type="date" />
+            <span asp-validation-for="Date" class="validation-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description" class="form-label">
+                <span class="label-icon">📝</span>
+                Description
+            </label>
+            <textarea asp-for="Description" class="form-textarea" rows="3" placeholder="Enter expense description..."></textarea>
+            <span asp-validation-for="Description" class="validation-message"></span>
+        </div>
+
+        <div class="form-actions">
+            <a asp-action="Index" class="btn-cancel">Cancel</a>
+            <button type="submit" class="btn-submit">
+                <span class="btn-icon">💾</span>
+                Save Expense
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

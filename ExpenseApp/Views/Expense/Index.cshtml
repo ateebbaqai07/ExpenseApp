@@ -1,0 +1,123 @@
+@model IEnumerable<ExpenseApp.Models.Expense>
+
+@{
+    ViewData["Title"] = "My Expenses";
+}
+
+<div class="expense-header">
+    <div class="header-content">
+        <h1 class="page-title">
+            <span class="title-icon">💰</span>
+            Expense Tracker
+        </h1>
+        <p class="subtitle">Track and manage your daily expenses</p>
+    </div>
+    <a asp-action="Create" class="btn-add">
+        <span class="btn-icon">+</span>
+        Add New Expense
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert-success">
+        <span class="alert-icon">✓</span>
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (Model.Any())
+{
+    <div class="summary-cards">
+        <div class="summary-card utility">
+            <div class="card-icon">⚡</div>
+            <div class="card-info">
+                <span class="card-label">Utility Bills</span>
+                <span class="card-amount">@Model.Where(e => e.Category == ExpenseApp.Models.ExpenseCategory.UtilityBills).Sum(e => e.Amount).ToString("C")</span>
+            </div>
+        </div>
+        <div class="summary-card philosophy">
+            <div class="card-icon">📚</div>
+            <div class="card-info">
+                <span class="card-label">Philosophy</span>
+                <span class="card-amount">@Model.Where(e => e.Category == ExpenseApp.Models.ExpenseCategory.Philosophy).Sum(e => e.Amount).ToString("C")</span>
+            </div>
+        </div>
+        <div class="summary-card medicine">
+            <div class="card-icon">💊</div>
+            <div class="card-info">
+                <span class="card-label">Medicine</span>
+                <span class="card-amount">@Model.Where(e => e.Category == ExpenseApp.Models.ExpenseCategory.Medicine).Sum(e => e.Amount).ToString("C")</span>
+            </div>
+        </div>
+        <div class="summary-card total">
+            <div class="card-icon">📊</div>
+            <div class="card-info">
+                <span class="card-label">Total Expenses</span>
+                <span class="card-amount">@Model.Sum(e => e.Amount).ToString("C")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="expense-table-container">
+        <table class="expense-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="expense-row">
+                        <td class="date-cell">
+                            <div class="date-display">
+                                <span class="day">@item.Date.ToString("dd")</span>
+                                <span class="month-year">@item.Date.ToString("MMM yyyy")</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="category-badge @item.Category.ToString().ToLower()">
+                                @switch (item.Category)
+                                {
+                                    case ExpenseApp.Models.ExpenseCategory.UtilityBills:
+                                        <span>⚡ Utility Bills</span>
+                                        break;
+                                    case ExpenseApp.Models.ExpenseCategory.Philosophy:
+                                        <span>📚 Philosophy</span>
+                                        break;
+                                    case ExpenseApp.Models.ExpenseCategory.Medicine:
+                                        <span>💊 Medicine</span>
+                                        break;
+                                }
+                            </span>
+                        </td>
+                        <td class="description-cell">@item.Description</td>
+                        <td class="amount-cell">@item.Amount.ToString("C")</td>
+                        <td class="actions-cell">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action edit" title="Edit">
+                                ✏️
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action delete" title="Delete">
+                                🗑️
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No expenses yet</h3>
+        <p>Start tracking your expenses by adding your first entry!</p>
+        <a asp-action="Create" class="btn-add-empty">Add Your First Expense</a>
+    </div>
+}
